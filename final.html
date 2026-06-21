@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why was Attention created?</title>
+  <style>
+    body {
+      max-width: 680px;
+      margin: 60px auto;
+      padding: 0 20px;
+      font-family: Georgia, serif;
+      font-size: 18px;
+      line-height: 1.8;
+      color: #222;
+      background: #fff;
+    }
+
+    h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+    h2 { font-size: 1.4rem; margin-top: 2.5rem; }
+    p  { margin: 1rem 0; }
+
+    .meta {
+      color: #888;
+      font-size: 0.85rem;
+      margin-bottom: 2.5rem;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid #ddd;
+      margin: 2.5rem 0;
+    }
+
+    blockquote {
+      border-left: 3px solid #ccc;
+      padding-left: 1rem;
+      color: #555;
+      font-style: italic;
+      margin: 1.5rem 0;
+    }
+
+    code {
+      background: #f4f4f4;
+      padding: 0.1em 0.4em;
+      border-radius: 3px;
+      font-size: 0.9em;
+    }
+
+    ul {
+      margin: 1rem 0 1rem 1.5rem;
+      padding: 0;
+    }
+
+    ul li {
+      margin-bottom: 0.4rem;
+    }
+
+    .formula {
+      display: block;
+      background: #f4f4f4;
+      padding: 0.75rem 1.25rem;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.95rem;
+      margin: 1.5rem 0;
+      overflow-x: auto;
+    }
+
+    footer {
+      margin-top: 4rem;
+      font-size: 0.8rem;
+      color: #aaa;
+      border-top: 1px solid #eee;
+      padding-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Why was Attention created?</h1>
+  <p class="meta">Maanav Jalan</p>
+
+  <p>Before transformers, people were using RNNs — and there were many problems with them:</p>
+
+  <ul>
+    <li>Slow computation for long sequences.</li>
+    <li>Vanishing/exploding gradient problem.</li>
+    <li>Difficulty in accessing information from long sequences.</li>
+  </ul>
+
+  <hr>
+
+  <h2>The Intuition Behind Q, K, V</h2>
+
+  <p>Q, K, and V stand for Query, Key, and Value. They are used to compute self-attention.</p>
+
+  <p><strong>Query (Q):</strong> Think of this as the "search term". It represents what the current word is looking for to better understand its own context.</p>
+
+  <p><strong>Key (K):</strong> Think of this as the "label" or "folder name" of every word in the sentence. It represents what that word can offer to other words.</p>
+
+  <p><strong>Value (V):</strong> Think of this as the actual "content" or meaning of the word.</p>
+
+  <p>We calculate the relevancy of a word by taking the dot product of the Query of one word and the Key of another, then use the Value vector to mix the word's meaning into the current word. This helps in drowning out irrelevant words.</p>
+
+  <hr>
+
+  <h2>Scaled Dot-Product Attention &amp; the √d<sub>k</sub> Scaling</h2>
+
+  <p>The formula for calculating attention is:</p>
+
+  <code class="formula">Attention(Q, K, V) = softmax( QKᵀ / √d_k ) · V</code>
+
+  <p>First, the dot product of Q and K is calculated — this is the raw score of how well the words match. Second, we scale the dot product by √d<sub>k</sub>. Third, we apply softmax to turn the scores into a probability distribution. Finally, we multiply those probabilities with V and sum them to get the final output vector.</p>
+
+  <p>We scale by √d<sub>k</sub> because it helps maintain stable gradients. As the dimension d<sub>k</sub> increases, so does the variance of the dot product. Higher variance means large positive and negative values, and when these are passed through softmax, the highest value collapses to 1.0 and the rest go to 0 — killing the gradient. Dividing by √d<sub>k</sub> keeps the values stable, which keeps the gradients healthy.</p>
+
+  <hr>
+
+  <h2>Multi-Head Attention</h2>
+
+  <p>Multi-head attention means the model maintains multiple, completely separate sets of Q, K, and V weight matrices. The original Transformer used 8 heads. This gives the model two critical abilities that a single attention head lacks.</p>
+
+  <p><strong>Multiple representation subspaces:</strong> Language is complex. The relationship between two words might be grammatical (subject-verb), semantic (pronoun-antecedent), or structural. Because each head is initialised randomly, each one learns to project the input into a different subspace. One head might become an expert at finding verbs, while another tracks adjectives. A single head would be forced to average all these relationships together, losing nuance.</p>
+
+  <p><strong>Expanding focus:</strong> With a single attention head, the output is often dominated by the word itself, since a word is usually its own best match. Multi-head attention allows the model to look at different positions simultaneously. When encoding the word "it", one head can focus heavily on "animal" while another simultaneously focuses on "tired".</p>
+
+  <footer>Maanav Jalan</footer>
+
+</body>
+</html>
